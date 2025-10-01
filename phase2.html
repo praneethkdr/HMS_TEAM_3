@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard - Service Desk</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"> -->
+
+<style>
+  body, html {
+    height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+  }
+  
+  /* Mobile-first sidebar */
+  .sidebar {
+    height: 100%;
+    width: 220px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #0a2c6d;
+    padding-top: 20px;
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+  }
+  
+  /* Mobile sidebar toggle */
+  .mobile-sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1100;
+    background: #0a2c6d;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 1.2rem;
+  }
+  
+  .sidebar h4 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+  .sidebar .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    margin: 15px 0 5px 20px;
+    opacity: 0.6;
+  }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    font-size: 15px;
+    transition: background 0.3s;
+  }
+  .sidebar a i {
+    margin-right: 10px;
+    font-size: 18px;
+  }
+  .sidebar a:hover, .sidebar a.active {
+    background-color: #081f4b;
+  }
+
+  .content {
+    margin-left: 220px;
+    padding: 20px;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    transition: margin-left 0.3s ease;
+  }
+  
+  .header {
+    background-color: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  
+  .search-input {
+    width: 300px;
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    background-color: #f1f1f1;
+  }
+  
+  .icon-buttons i {
+    font-size: 1.2rem;
+    margin-right: 15px;
+    cursor: pointer;
+  }
+  
+  .profile-info {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  
+  .profile-info img {
+    height: 32px;
+    width: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .dropdown-menu {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    min-width: 70px;
+    max-height: 50px;
+    display: none;
+    z-index: 1000;
+  }
+  
+  .dropdown-menu.show {
+    display: block;
+  }
+  
+  .dropdown-menu a {
+    padding: 10px;
+    text-decoration: none;
+    color: #333;
+    display: block;
+  }
+  
+  .dropdown-menu a:hover {
+    background-color: #f1f1f1;
+  }
+  
+  .footer {
+    background-color: #f8f9fa;
+    text-align: center;
+    padding: 10px;
+    font-size: 12px; 
+    position: fixed;
+    bottom: 0;
+    left: 220px;
+    width: calc(100% - 220px);
+    transition: left 0.3s ease, width 0.3s ease;
+  }
+  
+  .boxes .box {
+    background-color: white;
+    border: 1px solid #ddd;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .boxes .box:hover {
+    background-color: #e9ecef;
+  }
+  
+  .table-header-darkblue th {
+    background-color: #0a2c6d !important;
+    color: white !important;
+  }
+  
+.btn-view {
+  background-color: #00008B;
+  color: white;
+  border: none;
+  margin: 2px;
+}
+.btn-edit {
+  background-color: #1E90FF;
+  color: white;
+  border: none;
+  margin: 2px;
+}
+.btn-delete {
+  background-color: #B22222;
+  color: white;
+  border: none;
+  margin: 2px;
+}
+
+  
+  .table-toggle-btn {
+    background-color: white;
+    color: black;
+    border: 1px solid #0a2c6d;
+    margin-right: 5px;
+    border-radius: 4px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .table-toggle-btn:hover, .table-toggle-btn.active {
+    background-color: #0a2c6d;
+    color: white;
+  }
+  
+  .hidden {
+    display: none;
+  }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+  
+  th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+  }
+  
+  th {
+    background: #002060;
+    color: white;
+  }
+  
+  /* Modal Styling */
+  .modal-header {
+    background-color: #0a2c6d;
+    color: white;
+  }
+  
+  .modal-footer {
+    border-top: 1px solid #dee2e6;
+  }
+  
+  /* Mobile Responsive Styles */
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      width: 250px;
+    }
+    
+    .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    
+    .mobile-sidebar-toggle {
+      display: block;
+    }
+    
+    .content {
+      margin-left: 0;
+      padding-top: 70px;
+    }
+    
+    .footer {
+      left: 0;
+      width: 100%;
+    }
+    
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      padding: 10px 15px;
+    }
+    
+    .search-input {
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    .header .d-flex {
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    
+    .icon-buttons {
+      order: 2;
+    }
+    
+    .profile-info {
+      order: 3;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .content {
+      padding: 10px;
+      padding-top: 70px;
+    }
+    
+    .table-toggle-btn {
+      display: block;
+      width: 100%;
+      margin-bottom: 5px;
+    }
+    
+    .table-responsive {
+      overflow-x: auto;
+    }
+    
+    table {
+      min-width: 600px;
+    }
+    
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .search-input {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    
+    .header .d-flex {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .sidebar {
+      width: 100%;
+    }
+    
+    .modal-dialog {
+      margin: 10px;
+    }
+    
+    .btn-view, .btn-edit, .btn-delete {
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+    
+    .profile-info div {
+      display: none;
+    }
+    
+    .icon-buttons i {
+      margin-right: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="mobile-sidebar-toggle" id="mobileSidebarToggle">
+  <i class="bi bi-list"></i>
+</button>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <h4>RVM</h4>
+
+  <a href="#"><i class="bi bi-megaphone"></i> Campaigns</a>
+
+  <div class="section-title">Vendor</div>
+  <a href="#"><i class="bi bi-person"></i> Vendor</a>
+
+  <div class="section-title">MRD</div>
+  <a href="#"><i class="bi bi-file-earmark-medical"></i> MRD</a>
+
+  <div class="section-title">Finance & Accounts</div>
+  <a href="#" id="dashboardLink" class="active" onclick="showPage('dashboard')">
+    <i class="bi bi-speedometer2"></i> Dashboard
+  </a>
+  <a href="#"><i class="bi bi-receipt"></i> Invoices</a>
+
+  <div class="section-title">Help Desk</div>
+  <a href="#"><i class="bi bi-calendar-event"></i> Appointments</a>
+  <a href="#"><i class="bi bi-repeat"></i> Follow Up's</a>
+  <a href="#" id="helpDeskLink" onclick="showPage('helpdesk')">
+    <i class="bi bi-headset"></i> Health Reports
+  </a>
+
+  <div class="section-title">Settings</div>
+  <a href="#" id="generalSettingLink" onclick="showPage('generalSetting')">
+    <i class="bi bi-gear"></i> General Setting
+  </a>
+
+  <div class="section-title text-center mt-4">
+    <small>V.1.10-PULSE</small>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+  <div class="header">
+    <input type="text" id="searchInput" class="search-input" placeholder="Search..."/>
+    <div class="d-flex align-items-center gap-4">
+      <div class="icon-buttons">
+        <i class="bi bi-hospital"></i>
+        <i class="bi bi-arrows-fullscreen"></i>
+        <i class="bi bi-moon"></i>
+        <i class="bi bi-bell-fill text-danger"></i>
+      </div>
+      <div class="profile-info" onclick="toggleDropdown()">
+        <img src="background2.jpg" alt="Profile">
+        <div>
+          <div><strong>R.V.M Hospitals</strong></div>
+          <small>RVM15032501</small>
+        </div>
+        <div class="dropdown-menu" id="profileDropdown">
+          <a href="#" onclick="logout()">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-nav bg-light border-bottom px-3 py-2 d-flex justify-content-between align-items-center">
+    <div><span class="fw-bold text-dark">LIST OF EMPLOYEES</span></div>
+  </div>
+  <br>
+
+  <!-- Dashboard Page -->
+  <div id="dashboardPage">
+   
+  </div>
+
+  <!-- Help Desk Page -->
+  <div id="helpdeskPage" style="display:none;">
+    <div class="d-flex justify-content-between mb-3 flex-wrap">
+      <div class="d-flex flex-wrap mb-2">
+        <button class="table-toggle-btn active" onclick="showTable('appointment')">Appointment</button>
+        <button class="table-toggle-btn" onclick="showTable('scheduled')">Scheduled</button>
+        <button class="table-toggle-btn" onclick="showTable('complete')">Complete</button>
+      </div>
+      <div class="mb-3">
+        <input type="text" id="purposeSearchInput" class="form-control" placeholder="Search Employee..." oninput="filterByEmployee()">
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <div id="appointment" class="table-section">
+        <table class="table table-bordered bg-white">
+          <thead class="table-header-darkblue">
+            <tr>
+              <th>S.No.</th>
+              <th>Name</th>
+              <th>Employee ID</th>
+              <th>Department/Designation</th>
+              <th>Last Checkup Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentBody">
+            <!-- Appointment data will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="scheduled" class="table-section hidden">
+        <table class="table table-bordered bg-white">
+          <thead class="table-header-darkblue">
+            <tr>
+              <th>S.No.</th>
+              <th>Name</th>
+              <th>Employee ID</th>
+              <th>Department/Designation</th>
+              <th>Schedule Date</th>
+              <th>Appointment Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="scheduledBody">
+            <!-- Scheduled data will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="complete" class="table-section hidden">
+        <table class="table table-bordered bg-white">
+          <thead class="table-header-darkblue">
+            <tr>
+              <th>S.No.</th>
+              <th>Name</th>
+              <th>Employee ID</th>
+              <th>Department/Designation</th>
+              <th>Appointment Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="completeBody">
+            <!-- Complete data will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <!-- </div> -->
+
+
+
+
+
+
+<!-- View Modal -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">View Employee Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="viewModalBody">
+        <!-- Filled by JS -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Employee Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="editForm">
+          <input type="hidden" id="editRowIndex">
+          <input type="hidden" id="editTableType">
+          <div class="mb-2">
+            <label class="form-label">Name</label>
+            <input type="text" id="editName" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Employee ID</label>
+            <input type="text" id="editID" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Department/Designation</label>
+            <input type="text" id="editDept" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Date</label>
+            <input type="text" id="editDate" class="form-control" required>
+          </div>
+          <div id="scheduleDateField" class="mb-2" style="display:none;">
+            <label class="form-label">Schedule Date</label>
+            <input type="text" id="editScheduleDate" class="form-control">
+          </div>
+          <div id="statusField" class="mb-2" style="display:none;">
+            <label class="form-label">Status</label>
+            <select id="editStatus" class="form-control">
+              <option>Pending</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this record?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">© 2025 RVM Hospitals - All rights reserved</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Initialize when DOM is ready
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize data
+    initializeData();
+    
+    // Initialize CRUD operations
+    initCRUD();
+    
+    // Initialize mobile sidebar toggle
+    initMobileSidebar();
+    
+    // Sidebar search filter
+    document.getElementById('searchInput').addEventListener('input', function(){
+      const query = this.value.toLowerCase().trim();
+      const sidebarLinks = document.querySelectorAll('.sidebar a');
+      sidebarLinks.forEach(link => {
+        link.style.display = link.innerText.toLowerCase().includes(query)?'':'none';
+      });
+    });
+  });
+
+  // Mobile sidebar functionality
+  function initMobileSidebar() {
+    const sidebarToggle = document.getElementById('mobileSidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    
+    sidebarToggle.addEventListener('click', function() {
+      sidebar.classList.toggle('mobile-open');
+    });
+    
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+      if (window.innerWidth <= 992) {
+        const isClickInsideSidebar = sidebar.contains(event.target);
+        const isClickOnToggle = sidebarToggle.contains(event.target);
+        
+        if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('mobile-open')) {
+          sidebar.classList.remove('mobile-open');
+        }
+      }
+    });
+    
+    // Close sidebar when switching pages on mobile
+    const sidebarLinks = document.querySelectorAll('.sidebar a');
+    sidebarLinks.forEach(link => {
+      link.addEventListener('click', function() {
+        if (window.innerWidth <= 992) {
+          sidebar.classList.remove('mobile-open');
+        }
+      });
+    });
+  }
+
+  // Data storage
+  let appointmentData = [];
+  let scheduledData = [];
+  let completeData = [];
+  let deleteIndex = null;
+  let deleteTableType = null;
+
+  function initializeData() {
+    // Generate 10 records for each table
+    appointmentData = [
+      { id: 1, name: "Rahul Sharma", empId: "EMP001", department: "HR Manager", date: "15/03/2025" },
+      { id: 2, name: "Priya Patel", empId: "EMP002", department: "Finance Executive", date: "12/03/2025" },
+      { id: 3, name: "Amit Kumar", empId: "EMP003", department: "IT Specialist", date: "10/03/2025" },
+      { id: 4, name: "Sneha Reddy", empId: "EMP004", department: "Operations Head", date: "08/03/2025" },
+      { id: 5, name: "Vikram Singh", empId: "EMP005", department: "Marketing Lead", date: "05/03/2025" },
+      { id: 6, name: "Anjali Mehta", empId: "EMP006", department: "HR Executive", date: "03/03/2025" },
+      { id: 7, name: "Rajesh Nair", empId: "EMP007", department: "Finance Manager", date: "01/03/2025" },
+      { id: 8, name: "Pooja Desai", empId: "EMP008", department: "IT Manager", date: "28/02/2025" },
+      { id: 9, name: "Sanjay Verma", empId: "EMP009", department: "Operations Executive", date: "25/02/2025" },
+      { id: 10, name: "Neha Gupta", empId: "EMP010", department: "Marketing Executive", date: "22/02/2025" }
+    ];
+
+    scheduledData = [
+      { id: 1, name: "Ramesh Iyer", empId: "EMP011", department: "OPD Staff", scheduleDate: "01/10/2025", appointmentDate: "02/10/2025", status: "Pending" },
+      { id: 2, name: "Suresh Menon", empId: "EMP012", department: "Lab Technician", scheduleDate: "03/10/2025", appointmentDate: "04/10/2025", status: "Pending" },
+      { id: 3, name: "Kavita Joshi", empId: "EMP013", department: "Nursing Staff", scheduleDate: "05/10/2025", appointmentDate: "06/10/2025", status: "Pending" },
+      { id: 4, name: "Manoj Pillai", empId: "EMP014", department: "Pharmacy Incharge", scheduleDate: "07/10/2025", appointmentDate: "08/10/2025", status: "Pending" },
+      { id: 5, name: "Divya Nair", empId: "EMP015", department: "Radiology Technician", scheduleDate: "09/10/2025", appointmentDate: "10/10/2025", status: "Pending" },
+      { id: 6, name: "Arun Kumar", empId: "EMP016", department: "Housekeeping Staff", scheduleDate: "11/10/2025", appointmentDate: "12/10/2025", status: "Pending" },
+      { id: 7, name: "Meera Shah", empId: "EMP017", department: "Admin Executive", scheduleDate: "13/10/2025", appointmentDate: "14/10/2025", status: "Pending" },
+      { id: 8, name: "Vishal Rao", empId: "EMP018", department: "Security Head", scheduleDate: "15/10/2025", appointmentDate: "16/10/2025", status: "Pending" },
+      { id: 9, name: "Sunita Reddy", empId: "EMP019", department: "Cafeteria Staff", scheduleDate: "17/10/2025", appointmentDate: "18/10/2025", status: "Pending" },
+      { id: 10, name: "Gopal Krishnan", empId: "EMP020", department: "Maintenance Staff", scheduleDate: "19/10/2025", appointmentDate: "20/10/2025", status: "Pending" }
+    ];
+
+    completeData = [
+      { id: 1, name: "Suresh Kumar", empId: "EMP021", department: "OPD Staff", date: "30/12/2025" },
+      { id: 2, name: "Anita Singh", empId: "EMP022", department: "Lab Technician", date: "28/12/2025" },
+      { id: 3, name: "Ravi Shankar", empId: "EMP023", department: "Nursing Staff", date: "26/12/2025" },
+      { id: 4, name: "Lakshmi Nair", empId: "EMP024", department: "Pharmacy Incharge", date: "24/12/2025" },
+      { id: 5, name: "Harish Patel", empId: "EMP025", department: "Radiology Technician", date: "22/12/2025" },
+      { id: 6, name: "Deepa Menon", empId: "EMP026", department: "Housekeeping Staff", date: "20/12/2025" },
+      { id: 7, name: "Kiran Kumar", empId: "EMP027", department: "Admin Executive", date: "18/12/2025" },
+      { id: 8, name: "Swati Deshpande", empId: "EMP028", department: "Security Head", date: "16/12/2025" },
+      { id: 9, name: "Nitin Joshi", empId: "EMP029", department: "Cafeteria Staff", date: "14/12/2025" },
+      { id: 10, name: "Preeti Sharma", empId: "EMP030", department: "Maintenance Staff", date: "12/12/2025" }
+    ];
+
+    // Render tables with data
+    renderTable('appointment', appointmentData);
+    renderTable('scheduled', scheduledData);
+    renderTable('complete', completeData);
+  }
+
+  function renderTable(tableType, data) {
+    const tbody = document.getElementById(tableType + 'Body');
+    tbody.innerHTML = '';
+    
+    data.forEach((item, index) => {
+      const row = document.createElement('tr');
+      
+      if (tableType === 'appointment' || tableType === 'complete') {
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.name}</td>
+          <td>${item.empId}</td>
+          <td>${item.department}</td>
+          <td>${item.date}</td>
+          <td>
+            <button class="btn btn-sm btn-view" onclick="viewRecord(${index}, '${tableType}')">
+              <i class="bi bi-eye"></i>
+            </button>
+           <button class="btn btn-sm btn-edit" onclick="editRecord(${index}, '${tableType}')">
+              <i class="bi bi-pencil"></i>
+           </button>
+            <button class="btn btn-sm btn-delete" onclick="deleteRecord(${index}, '${tableType}')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+
+        `;
+      } else if (tableType === 'scheduled') {
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.name}</td>
+          <td>${item.empId}</td>
+          <td>${item.department}</td>
+          <td>${item.scheduleDate}</td>
+          <td>${item.appointmentDate}</td>
+          <td>${item.status}</td>
+          <td>
+            <button class="btn btn-sm btn-view" onclick="viewRecord(${index}, '${tableType}')">
+              <i class="bi bi-eye"></i>
+            </button>
+           <button class="btn btn-sm btn-edit" onclick="editRecord(${index}, '${tableType}')">
+              <i class="bi bi-pencil"></i>
+           </button>
+            <button class="btn btn-sm btn-delete" onclick="deleteRecord(${index}, '${tableType}')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        `;
+      }
+      
+      tbody.appendChild(row);
+    });
+  }
+
+  function showPage(page){
+    document.getElementById('dashboardPage').style.display = page==='dashboard'?'block':'none';
+    document.getElementById('helpdeskPage').style.display = page==='helpdesk'?'block':'none';
+    document.getElementById('generalSettingPage').style.display = page==='generalSetting'?'block':'none';
+
+    document.getElementById('dashboardLink').classList.toggle('active', page==='dashboard');
+    document.getElementById('helpDeskLink').classList.toggle('active', page==='helpdesk');
+    document.getElementById('generalSettingLink').classList.toggle('active', page==='generalSetting');
+  }
+
+  function toggleDropdown(){
+    document.getElementById('profileDropdown').classList.toggle('show');
+  }
+
+  function logout(){
+    alert("Logout Successfully.....");
+    window.location.href="index.html";
+  }
+
+  function showTable(id){
+    document.querySelectorAll('.table-section').forEach(div=>div.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    
+    // Update active button
+    document.querySelectorAll('.table-toggle-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+  }
+
+  function filterByEmployee() {
+    const searchTerm = document.getElementById('purposeSearchInput').value.toLowerCase();
+    const visibleTable = document.querySelector('.table-section:not(.hidden)');
+    const rows = visibleTable.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      const name = row.cells[1].textContent.toLowerCase();
+      const empId = row.cells[2].textContent.toLowerCase();
+      const dept = row.cells[3].textContent.toLowerCase();
+      
+      if (name.includes(searchTerm) || empId.includes(searchTerm) || dept.includes(searchTerm)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  function initCRUD() {
+    // CRUD operations are now handled by the specific functions
+  }
+
+  // CRUD Operations
+  function viewRecord(index, tableType) {
+    let data;
+    if (tableType === 'appointment') data = appointmentData[index];
+    else if (tableType === 'scheduled') data = scheduledData[index];
+    else if (tableType === 'complete') data = completeData[index];
+    
+    let html = `
+      <div class="row">
+        <div class="col-md-6"><strong>Name:</strong></div>
+        <div class="col-md-6">${data.name}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6"><strong>Employee ID:</strong></div>
+        <div class="col-md-6">${data.empId}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6"><strong>Department:</strong></div>
+        <div class="col-md-6">${data.department}</div>
+      </div>
+    `;
+    
+    if (tableType === 'appointment' || tableType === 'complete') {
+      html += `
+        <div class="row">
+          <div class="col-md-6"><strong>Date:</strong></div>
+          <div class="col-md-6">${data.date}</div>
+        </div>
+      `;
+    }
+    
+    if (tableType === 'scheduled') {
+      html += `
+        <div class="row">
+          <div class="col-md-6"><strong>Schedule Date:</strong></div>
+          <div class="col-md-6">${data.scheduleDate}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6"><strong>Appointment Date:</strong></div>
+          <div class="col-md-6">${data.appointmentDate}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6"><strong>Status:</strong></div>
+          <div class="col-md-6">${data.status}</div>
+        </div>
+      `;
+    }
+    
+    document.getElementById('viewModalBody').innerHTML = html;
+    var myModal = new bootstrap.Modal(document.getElementById('viewModal'));
+    myModal.show();
+  }
+
+  function editRecord(index, tableType) {
+    let data;
+    if (tableType === 'appointment') data = appointmentData[index];
+    else if (tableType === 'scheduled') data = scheduledData[index];
+    else if (tableType === 'complete') data = completeData[index];
+    
+    document.getElementById('editRowIndex').value = index;
+    document.getElementById('editTableType').value = tableType;
+    document.getElementById('editName').value = data.name;
+    document.getElementById('editID').value = data.empId;
+    document.getElementById('editDept').value = data.department;
+    
+    if (tableType === 'appointment' || tableType === 'complete') {
+      document.getElementById('editDate').value = data.date;
+      document.getElementById('scheduleDateField').style.display = 'none';
+      document.getElementById('statusField').style.display = 'none';
+    }
+    
+    if (tableType === 'scheduled') {
+      document.getElementById('editDate').value = data.appointmentDate;
+      document.getElementById('editScheduleDate').value = data.scheduleDate;
+      document.getElementById('editStatus').value = data.status;
+      document.getElementById('scheduleDateField').style.display = 'block';
+      document.getElementById('statusField').style.display = 'block';
+    }
+    
+    var myModal = new bootstrap.Modal(document.getElementById('editModal'));
+    myModal.show();
+  }
+
+  function saveEdit() {
+    const index = document.getElementById('editRowIndex').value;
+    const tableType = document.getElementById('editTableType').value;
+    
+    if (tableType === 'appointment') {
+      appointmentData[index].name = document.getElementById('editName').value;
+      appointmentData[index].empId = document.getElementById('editID').value;
+      appointmentData[index].department = document.getElementById('editDept').value;
+      appointmentData[index].date = document.getElementById('editDate').value;
+      renderTable('appointment', appointmentData);
+    } else if (tableType === 'scheduled') {
+      scheduledData[index].name = document.getElementById('editName').value;
+      scheduledData[index].empId = document.getElementById('editID').value;
+      scheduledData[index].department = document.getElementById('editDept').value;
+      scheduledData[index].appointmentDate = document.getElementById('editDate').value;
+      scheduledData[index].scheduleDate = document.getElementById('editScheduleDate').value;
+      scheduledData[index].status = document.getElementById('editStatus').value;
+      renderTable('scheduled', scheduledData);
+    } else if (tableType === 'complete') {
+      completeData[index].name = document.getElementById('editName').value;
+      completeData[index].empId = document.getElementById('editID').value;
+      completeData[index].department = document.getElementById('editDept').value;
+      completeData[index].date = document.getElementById('editDate').value;
+      renderTable('complete', completeData);
+    }
+    
+    bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+    alert('Record updated successfully!');
+  }
+
+  function deleteRecord(index, tableType) {
+    deleteIndex = index;
+    deleteTableType = tableType;
+    var myModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    myModal.show();
+  }
+
+  function confirmDelete() {
+    if (deleteTableType === 'appointment') {
+      appointmentData.splice(deleteIndex, 1);
+      renderTable('appointment', appointmentData);
+    } else if (deleteTableType === 'scheduled') {
+      scheduledData.splice(deleteIndex, 1);
+      renderTable('scheduled', scheduledData);
+    } else if (deleteTableType === 'complete') {
+      completeData.splice(deleteIndex, 1);
+      renderTable('complete', completeData);
+    }
+    
+    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+    alert('Record deleted successfully!');
+  }
+</script>
+</body>
+</html>o
